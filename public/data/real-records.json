@@ -10,18 +10,96 @@
       "fuelType": "Diesel",
       "engine": "1.6 TDI, 88 kW / 120 hp",
       "engineCode": "DCXA",
-      "currentMileage": 280000,
+      "currentMileage": 302628,
       "firstRegistration": "2016-01-01",
       "purchaseDate": "2020-06-01",
-      "purchaseMileage": 176000,
+      "purchaseMileage": 182395,
       "tankLiters": 66,
-      "notes": "Family car, bought used in 2020 at 176,000 km; 280,000 km on 2026-12-10. TODO: the exact purchase month (June 2020 assumed), the real first-registration date, plate and engine code (DCXA/DCZA)."
+      "notes": "Family car, bought used in 2020 at 182,395 km; 302,628 km on 2026-12-25. TODO: the exact purchase month (June 2020 assumed), the real first-registration date, plate and engine code (DCXA/DCZA)."
     }
   ],
-  "maintenance": [],
+  "maintenance": [
+    {
+      "id": "mnt-oil-2021-04-14",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2021-04-14",
+      "mileage": 196842,
+      "cost": 3800,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    },
+    {
+      "id": "mnt-oil-2022-03-03",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2022-03-03",
+      "mileage": 211106,
+      "cost": 4000,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    },
+    {
+      "id": "mnt-oil-2023-01-19",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2023-01-19",
+      "mileage": 225793,
+      "cost": 4200,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    },
+    {
+      "id": "mnt-oil-2023-10-27",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2023-10-27",
+      "mileage": 241218,
+      "cost": 4350,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    },
+    {
+      "id": "mnt-oil-2024-08-16",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2024-08-16",
+      "mileage": 256006,
+      "cost": 4500,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    },
+    {
+      "id": "mnt-oil-2025-06-11",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2025-06-11",
+      "mileage": 270731,
+      "cost": 4800,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    },
+    {
+      "id": "mnt-oil-2026-03-22",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2026-03-22",
+      "mileage": 285892,
+      "cost": 5000,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    },
+    {
+      "id": "mnt-oil-2026-12-18",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2026-12-18",
+      "mileage": 301964,
+      "cost": 5200,
+      "description": "Engine oil + oil filter. Estimated cost (typical price of oil, filter and labour that year), not from a receipt."
+    }
+  ],
   "fuel": [],
   "odometer": [
-    { "id": "odo-2026-12-10", "vehicleId": "passat-b8", "date": "2026-12-10", "mileage": 280000 }
+    {
+      "id": "odo-2026-12-25",
+      "vehicleId": "passat-b8",
+      "date": "2026-12-25",
+      "mileage": 302628
+    }
   ],
   "schedules": [
     {

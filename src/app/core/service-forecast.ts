@@ -202,7 +202,7 @@ export function forecastService(
 /**
  * For a car bought used with no record of this service: the last point on the manufacturer's schedule
  * (counted from new) at or before the purchase. We assume the previous owner kept to the schedule up to
- * then. Km and time are placed separately, e.g. timing belt every 210,000 km, car bought at 176,000 km
+ * then. Km and time are placed separately, e.g. timing belt every 210,000 km, car bought at 182,395 km
  * → nothing done before purchase, so the belt is due at 210,000 km.
  */
 function beforePurchase(schedule: ServiceSchedule, vehicle: Vehicle): { date: string; mileage: number } | null {

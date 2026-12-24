@@ -43,7 +43,7 @@ The average uses **only reliable segments**, weighted by distance. The app shows
 1. `estimateDriving` works out **km per day** from every dated odometer reading: fill-ups, services and manual readings. It uses the last 90 days, and falls back to the long-term average if there is too little recent data. It also estimates today's odometer reading.
 2. `forecastService` takes each service interval (km, months, or both):
    - The countdown starts from the last record of that service. If there is no record, it starts from the new car, using the *first interval* where one exists (brake fluid: first after 36 months, then every 24).
-   - Our car was **bought used** (2020, at 176,000 km). With no record, a service is assumed done on schedule by the previous owner up to the purchase, and counted from there. Km and time are placed separately: oil every 15,000 km → last before purchase at 165,000 → due at 180,000. The timing belt (210,000 km) fell due *after* the purchase, so it stays due at 210,000.
+   - Our car was **bought used** (2020, at 182,395 km). With no record, a service is assumed done on schedule by the previous owner up to the purchase, and counted from there. Km and time are placed separately: oil every 15,000 km → last before purchase at 180,000 → due at 195,000. The timing belt (210,000 km) fell due *after* the purchase, so it stays due at 210,000.
    - The km limit becomes a date: today + remaining km ÷ km per day.
    - The earlier of the km date and the time date wins, and the app shows which one it was.
    - When recent and long-term driving differ, it shows a range ("between 29 Jan and 10 Feb").
@@ -73,9 +73,11 @@ Components only read signals and call service methods.
   - brake fluid first at 36 months, then every 24
   - an oil service, plus yearly inspection, registration and insurance
 
+  It also holds the purchase (2020, 182,395 km), the current odometer (302,628 km on 2026-12-25) and the oil change history: 8 oil and oil-filter changes from April 2021 to December 2026, with date and km. There are no receipts for their costs, so each has an **estimated** cost (3,800–5,200 MKD, the typical price of oil, filter and labour that year), and the record says so.
+
   Source for the manufacturer's intervals: [Haynes maintenance plan for the Passat Mk8 1.6 TDI](https://uk.haynes.com/de/pages/maintenance-plans-car-volkswagen-passat-mk8-2015-2025).
 - **The fuel and service records are entered from the real receipts and service book**, through the app or into the JSON file. No records are invented.
-- `public/data/demo-records.json` is **example data, not real**: an invented but internally consistent service and fuel history (16 services since 2020, 12 fill-ups from June to December 2026), built around the real mileage (176,000 km in 2020, 280,000 km now) for demonstrating the calculations. Load it with **Settings & backup → Load example data**, and go back with **Reset to the original dataset**.
+- `public/data/demo-records.json` is **example data, not real**: an invented but internally consistent service and fuel history (16 services since 2020, 12 fill-ups from June to December 2026), built around our earlier mileage estimate (176,000 km in 2020, 280,000 km in December 2026) for demonstrating the calculations. Load it with **Settings & backup → Load example data**, and go back with **Reset to the original dataset**.
 - There is no backend. Data lives in Local Storage, and **Settings & backup** exports or imports everything as one JSON file.
 
 ## Required elements

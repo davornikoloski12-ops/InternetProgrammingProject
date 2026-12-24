@@ -10,8 +10,9 @@ I made AutoCare with the help of **Claude (Anthropic)** and some other AI tools.
 
 - **The idea and the car.** I chose to build an app for our own family car, a **VW Passat B8 2016 1.6 TDI**, so that it works with real data and real problems instead of invented ones.
 - **The real data.** I provide the facts about the car:
-  - we bought it in **2020 at 176,000 km**
-  - it has **280,000 km** now
+  - we bought it in **2020 at 182,395 km**
+  - it has **302,628 km** now (2026-12-25)
+  - the oil change history (date and km of each oil and oil-filter change)
   - fuel is bought at Makpetrol in different towns (Skopje, Gostivar and others)
   - my own check of the diesel price (88 MKD per litre on 2026-12-10)
 - **The decisions.** After my professor's feedback, I decided:
@@ -80,12 +81,23 @@ I made AutoCare with the help of **Claude (Anthropic)** and some other AI tools.
 - **Problem found by a test:** the **timing belt (210,000 km) fell due after we bought the car**, so it must be in our records, or it is overdue by 70,000 km. I need to check this.
 - **AI help used:** Claude helped me with the code changes, the unit tests and the example data from my instructions.
 
+## 2026-12-25 – Real oil change history and corrected mileage
+- **What I did:**
+  - Corrected the mileage: we bought the car in 2020 at **182,395 km** (not 176,000), and it has **302,628 km** on 2026-12-25. The old reading of 280,000 km on 2026-12-10 was a rough estimate and is removed. Since the purchase that is 120,233 km, about **50 km a day, around 18,300 km a year**.
+  - Entered **8 oil and oil-filter changes** in `real-records.json`: 2021-04-14 (196,842 km), 2022-03-03 (211,106), 2023-01-19 (225,793), 2023-10-27 (241,218), 2024-08-16 (256,006), 2025-06-11 (270,731), 2026-03-22 (285,892) and 2026-12-18 (301,964). The gaps are 14,264–16,072 km, which fits the 15,000 km interval.
+  - There are no receipts for the costs, so I used **estimated costs**: the typical price of 5W-30 VW-approved oil (2,800–3,500 MKD), an oil filter (450–750 MKD) and labour (400–700 MKD), rising from 3,800 MKD in 2021 to 5,200 MKD in December 2026. Each record says "Estimated cost, not from a receipt".
+- **Result in the app:** the oil change is now counted from the real last change (301,964 km), so the next one is due at 316,964 km, around **20 Aug 2027** at the current ~60 km a day (the 12-month limit, 2027-12-18, comes later). The other services still have no records, so the used-car rule applies to them and they show as overdue, the timing belt included, until their records are entered.
+- **Checks:** the file passes the import validator (no errors), and all 40 unit tests still pass.
+- **AI help used:** Claude entered the records into the JSON file, ran the validator and the tests, and updated the README and this DEVLOG.
+
 ### Still to do (owner: me)
-- [x] Current odometer: 280,000 km (2026-12-10); bought 2020 at 176,000 km
+- [x] Current odometer: 302,628 km (2026-12-25); bought 2020 at 182,395 km (corrected from the first estimate of 280,000 / 176,000 km)
 - [ ] Set the exact purchase date, real first-registration date, plate and engine code (Vehicles → Edit)
 - [ ] **Check the timing belt**: was it changed at about 210,000 km? Find the invoice
 - [ ] Check the service book: fixed or flexible (LongLife) oil service? Adjust the Oil Change interval
-- [ ] Enter every service from the service book
+- [x] Enter the oil changes (8, from 2021-04-14 to 2026-12-18)
+- [ ] Replace the estimated oil change costs with the real ones if the invoices turn up
+- [ ] Enter the other services: air filter, cabin filter, fuel filter, brake fluid, timing belt, technical inspection, registration, insurance
 - [ ] Enter the fuel receipts (date, odometer, litres, price, full or partial)
 - [ ] Add unit tests built from excerpts of the real log, with the expected values worked out by hand
 - [ ] Export the real data and commit it as `public/data/real-records.json`
