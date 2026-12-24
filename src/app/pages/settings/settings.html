@@ -1,0 +1,78 @@
+<div class="page-header">
+  <div>
+    <h1>Settings &amp; backup</h1>
+    <p class="muted">Your data lives only in this browser. Export a backup regularly.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="backup-title">
+    <h2 id="backup-title" class="card-title">Backup</h2>
+
+    <h3>Export</h3>
+    <p class="muted small">Downloads everything – vehicles, fill-ups, services, odometer readings, intervals and settings – as one JSON file.</p>
+    <button class="btn primary" (click)="export()">⬇ Export all data</button>
+
+    <h3>Import</h3>
+    <p class="muted small">The file is checked first. Nothing is replaced until you confirm, and a file with any error is refused.</p>
+    <label class="btn file-btn">
+      ⬆ Choose a backup file…
+      <input type="file" accept="application/json,.json" class="sr-only" (change)="pick($event)" />
+    </label>
+    <button class="btn" (click)="loadExample()">🧪 Load example data</button>
+    <p class="muted small">Example data is invented, not from our real records. It's only for showing the calculations.</p>
+
+    @if (check(); as c) {
+      @if (c.ok) {
+        <div class="import-preview" role="status">
+          <p><strong>{{ fileName() }}</strong> is valid and contains:</p>
+          <ul class="plain-list">
+            <li>{{ c.counts.vehicles }} vehicle(s)</li>
+            <li>{{ c.counts.fuel }} fill-up(s)</li>
+            <li>{{ c.counts.maintenance }} service record(s)</li>
+            <li>{{ c.counts.odometer }} odometer reading(s)</li>
+            <li>{{ c.counts.schedules }} service interval(s)</li>
+          </ul>
+          <p class="small">Importing <strong>replaces</strong> all current data.</p>
+          <div class="actions">
+            <button class="btn ghost" (click)="check.set(null)">Cancel</button>
+            <button class="btn primary" (click)="confirmImport()">Replace my data</button>
+          </div>
+        </div>
+      } @else {
+        <div class="import-errors" role="alert">
+          <p><strong>{{ fileName() }}</strong> can't be imported – {{ c.errors.length }} problem(s):</p>
+          <ul>
+            @for (e of c.errors.slice(0, 20); track $index) { <li>{{ e }}</li> }
+          </ul>
+          @if (c.errors.length > 20) { <p class="small">…and {{ c.errors.length - 20 }} more.</p> }
+        </div>
+      }
+    }
+  </section>
+
+  <section class="card" aria-labelledby="pref-title">
+    <h2 id="pref-title" class="card-title">Preferences</h2>
+    <div class="form-grid">
+      <label>Currency
+        <select [ngModel]="data.settings().currency" (ngModelChange)="data.updateSettings({ currency: $event })">
+          @for (c of currencies; track c) { <option [value]="c">{{ c }}</option> }
+        </select>
+      </label>
+      <label>Current diesel price per litre
+        <input type="number" min="0" step="0.01" [ngModel]="data.settings().fuelPrice" (ngModelChange)="data.updateSettings({ fuelPrice: +$event || 0 })" />
+        <span class="muted small">Pre-filled on new fill-ups. Makpetrol Eurodiesel: 88.00 MKD from 8 Dec 2026 (RKE).</span>
+      </label>
+      <label>“Due soon” within (km)
+        <input type="number" min="0" [ngModel]="data.settings().dueSoonKm" (ngModelChange)="data.updateSettings({ dueSoonKm: +$event || 0 })" />
+      </label>
+      <label>“Due soon” within (days)
+        <input type="number" min="0" [ngModel]="data.settings().dueSoonDays" (ngModelChange)="data.updateSettings({ dueSoonDays: +$event || 0 })" />
+      </label>
+    </div>
+
+    <h3>Start over</h3>
+    <p class="muted small">Deletes everything entered in this browser and loads the original dataset file again.</p>
+    <button class="btn danger-outline" (click)="reset()">↺ Reset to the original dataset</button>
+  </section>
+</div>

@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist/autocare/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: send every route to index.html so Angular Router can handle it
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

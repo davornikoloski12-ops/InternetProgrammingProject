@@ -1,0 +1,136 @@
+@if (vehicle(); as v) {
+  <div class="page-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="muted">{{ v.make }} {{ v.model }} · {{ v.engine }}</p>
+    </div>
+    <div class="actions">
+      <a class="btn" routerLink="/fuel" [queryParams]="{ add: 1 }">⛽ Add fill-up</a>
+      <a class="btn primary" routerLink="/maintenance" [queryParams]="{ add: 1 }">🔧 Add service</a>
+    </div>
+  </div>
+
+  <section class="card vehicle-hero" aria-label="Vehicle">
+    <div class="vehicle-hero-main">
+      <div class="car-avatar" aria-hidden="true">{{ v.make.charAt(0) }}</div>
+      <div>
+        <h2><a [routerLink]="['/vehicles', v.id]">{{ v.make }} {{ v.model }}</a></h2>
+        <p class="muted">{{ v.year }} · {{ v.engine || v.fuelType }} · <span class="plate">{{ v.plate }}</span></p>
+      </div>
+    </div>
+    <div class="odometer">
+      <span class="muted small">Odometer</span>
+      <strong>{{ v.currentMileage ? (v.currentMileage | number) + ' km' : 'not set' }}</strong>
+      @if (driving()?.kmPerDay; as kpd) {
+        <span class="muted small">≈ {{ kpd | number: '1.0-0' }} km/day · today ≈ {{ driving()!.estimatedMileage | number }} km</span>
+      }
+      <app-odometer-form [vehicle]="v" />
+    </div>
+  </section>
+
+  @if (setup(); as steps) {
+    <section class="card setup" aria-labelledby="setup-title">
+      <h2 id="setup-title">Getting started with the real data</h2>
+      <p class="muted">Forecasts and consumption need real records. Work through the service book and the fuel receipts:</p>
+      <ol class="checklist">
+        @for (s of steps; track s.text) {
+          <li [class.done]="s.done">
+            <span aria-hidden="true">{{ s.done ? '✔' : '○' }}</span>
+            <span class="sr-only">{{ s.done ? 'Done:' : 'To do:' }}</span>
+            @if (s.link && !s.done) { <a class="link" [routerLink]="s.link" [queryParams]="{ add: 1 }">{{ s.text }}</a> } @else { {{ s.text }} }
+          </li>
+        }
+      </ol>
+    </section>
+  }
+
+  <section class="stats" aria-label="Key figures">
+    <div class="card stat">
+      <span class="stat-label">This month</span>
+      <strong class="stat-value">{{ thisMonth().total | money: 0 }}</strong>
+      <span class="muted small">Fuel {{ thisMonth().fuel | money: 0 }} · Service {{ thisMonth().maintenance | money: 0 }}</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Last 12 months</span>
+      <strong class="stat-value">{{ last12() | money: 0 }}</strong>
+      <span class="muted small">≈ {{ last12() / 12 | money: 0 }} per month</span>
+    </div>
+    <a class="card stat link-card" routerLink="/fuel">
+      <span class="stat-label">Real consumption</span>
+      <strong class="stat-value">
+        @if (consumption()?.average; as avg) { {{ avg | number: '1.1-1' }} <small>L/100km</small> } @else { — }
+      </strong>
+      <span class="muted small">
+        @if (consumption(); as c) {
+          {{ c.reliableCount }} reliable tank(s)@if (c.unreliableCount) {, {{ c.unreliableCount }} not reliable}
+        }
+      </span>
+    </a>
+    <a class="card stat link-card" routerLink="/reminders" [class.stat-danger]="alerts().length">
+      <span class="stat-label">Services need attention</span>
+      <strong class="stat-value">{{ alerts().length }}</strong>
+      <span class="muted small">{{ alerts().length ? 'See upcoming services' : 'Everything up to date' }}</span>
+    </a>
+  </section>
+
+  @if (anomalies().length) {
+    <section class="card anomaly-card" aria-labelledby="anomaly-title">
+      <h2 id="anomaly-title">⚠ Unusual changes</h2>
+      <ul class="plain-list">
+        @for (a of anomalies(); track a.segment.toId + a.metric) {
+          <li><strong>{{ a.segment.toDate | date: 'mediumDate' }}:</strong> {{ a.reason }}</li>
+        }
+      </ul>
+    </section>
+  }
+
+  <div class="grid-2">
+    <section class="card" aria-labelledby="up-title">
+      <div class="card-header">
+        <h2 id="up-title">Next services</h2>
+        <a routerLink="/reminders" class="link small">All services →</a>
+      </div>
+      <app-forecast-list [forecasts]="forecasts().slice(0, 5)" />
+    </section>
+
+    <section class="card" aria-labelledby="chart-title">
+      <div class="card-header">
+        <h2 id="chart-title">Costs – last 6 months</h2>
+        <a routerLink="/expenses" class="link small">Details →</a>
+      </div>
+      <app-bar-chart [bars]="chart()" [height]="220" />
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="recent-title">
+    <div class="card-header"><h2 id="recent-title">Recent activity</h2></div>
+    @if (recent().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th scope="col">Date</th><th scope="col">Type</th><th scope="col">Details</th><th scope="col" class="num">Odometer</th><th scope="col" class="num">Cost</th></tr>
+          </thead>
+          <tbody>
+            @for (a of recent(); track $index) {
+              <tr>
+                <td>{{ a.date | date: 'mediumDate' }}</td>
+                <td><span class="tag" [class]="a.kind">{{ a.kind === 'fuel' ? 'Fuel' : 'Service' }}</span></td>
+                <td>{{ a.title }}</td>
+                <td class="num">{{ a.mileage | number }} km</td>
+                <td class="num">{{ a.cost | money }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted">No fill-ups or services yet.</p>
+    }
+  </section>
+} @else {
+  <div class="card empty">
+    <h1>No car yet</h1>
+    <p>Add your car to start tracking its services, fuel and costs.</p>
+    <a class="btn primary" routerLink="/vehicles" [queryParams]="{ add: 1 }">+ Add vehicle</a>
+  </div>
+}

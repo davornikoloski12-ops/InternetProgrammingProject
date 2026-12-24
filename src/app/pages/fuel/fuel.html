@@ -1,0 +1,116 @@
+@if (vehicle(); as v) {
+  <div class="page-header">
+    <div>
+      <h1>Fuel</h1>
+      <p class="muted">Consumption is measured only between two full tanks. Partial fills are added to the next full tank,
+        and numbers that can't be trusted are marked with the reason.</p>
+    </div>
+    <button class="btn primary" (click)="openNew()">+ Add fill-up</button>
+  </div>
+
+  <section class="stats" aria-label="Fuel figures">
+    <div class="card stat">
+      <span class="stat-label">Real consumption</span>
+      <strong class="stat-value">
+        @if (result()?.average; as a) { {{ a | number: '1.2-2' }} <small>L/100km</small> } @else { — }
+      </strong>
+      <span class="muted small">Only from reliable tanks</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Reliable tanks</span>
+      <strong class="stat-value">{{ result()?.reliableCount ?? 0 }} <small>of {{ result()?.segments?.length ?? 0 }}</small></strong>
+      <span class="muted small">{{ result()?.reliableDistance | number }} km measured</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Fuel bought</span>
+      <strong class="stat-value">{{ totals().liters | number: '1.0-0' }} <small>L</small></strong>
+      <span class="muted small">{{ rows().length }} fill-ups</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Fuel cost</span>
+      <strong class="stat-value">{{ totals().cost | money: 0 }}</strong>
+      <span class="muted small">Avg price {{ totals().price | money: 2 }}/L</span>
+    </div>
+  </section>
+
+  @if (result()?.issues?.length) {
+    <section class="alert warn" aria-labelledby="issues-title">
+      <h2 id="issues-title">Problems found in the log ({{ result()!.issues.length }})</h2>
+      <p class="small">These fill-ups were left out of the calculation. Check them against the receipts.</p>
+    </section>
+  }
+
+  <section class="card" aria-labelledby="seg-title">
+    <div class="card-header"><h2 id="seg-title">Consumption between full tanks</h2></div>
+    <app-segments-table [segments]="result()?.segments ?? []" />
+  </section>
+
+  <section class="card" aria-labelledby="log-title">
+    <div class="card-header"><h2 id="log-title">All fill-ups</h2></div>
+    @if (rows().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th><th scope="col" class="num">Odometer</th><th scope="col" class="num">Litres</th>
+              <th scope="col" class="num">Price/L</th><th scope="col" class="num">Total</th><th scope="col">Tank</th>
+              <th scope="col">Station</th><th scope="col"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (x of rows(); track x.r.id) {
+              <tr [class.unreliable]="x.issue">
+                <td class="nowrap">{{ x.r.date | date: 'mediumDate' }}
+                  @if (x.issue) { <span class="reason">⚠ {{ x.issue }}</span> }
+                </td>
+                <td class="num">{{ x.r.mileage | number }} km</td>
+                <td class="num">{{ x.r.liters | number: '1.2-2' }}</td>
+                <td class="num">{{ x.r.pricePerLiter | money: 2 }}</td>
+                <td class="num">{{ x.r.totalCost | money }}</td>
+                <td>{{ x.r.fullTank ? 'Full' : 'Partial' }}</td>
+                <td>{{ x.r.station || '—' }}</td>
+                <td class="row-actions">
+                  <button class="icon-btn" [attr.aria-label]="'Edit fill-up from ' + x.r.date" (click)="edit(x.r)">✎</button>
+                  <button class="icon-btn danger-text" [attr.aria-label]="'Delete fill-up from ' + x.r.date" (click)="remove(x.r)">🗑</button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="empty-inline">
+        <p>No fill-ups yet. Start with the fuel receipts you kept – date, odometer, litres and price are on most of them.</p>
+        <button class="btn primary" (click)="openNew()">+ Add the first fill-up</button>
+      </div>
+    }
+  </section>
+
+  @if (editing(); as r) {
+    <app-dialog [heading]="r.id ? 'Edit fill-up' : 'Add fill-up'" (closed)="editing.set(null)">
+      <form #f="ngForm" (ngSubmit)="f.valid && save(r)" class="form-grid" novalidate>
+        <label>Date *<input type="date" name="date" [(ngModel)]="r.date" required /></label>
+        <label>Odometer (km) *<input type="number" name="mileage" [(ngModel)]="r.mileage" required min="0" /></label>
+        <label>Litres *<input type="number" name="liters" [(ngModel)]="r.liters" (ngModelChange)="recalc(r, 'liters')" required min="0.01" step="0.01" /></label>
+        <label>Price per litre *<input type="number" name="price" [(ngModel)]="r.pricePerLiter" (ngModelChange)="recalc(r, 'price')" required min="0" step="0.01" /></label>
+        <label>Total *<input type="number" name="total" [(ngModel)]="r.totalCost" (ngModelChange)="recalc(r, 'total')" required min="0" step="0.01" /></label>
+        <label>Station<input name="station" [(ngModel)]="r.station" /></label>
+        <label class="checkbox span-2">
+          <input type="checkbox" name="fullTank" [(ngModel)]="r.fullTank" />
+          Filled the tank completely
+        </label>
+        <p class="hint span-2">If you're not sure the tank was full, leave it unticked – the litres are then added to the next full tank.</p>
+        @if (f.submitted && f.invalid) { <p class="form-error span-2" role="alert">Please fill in all fields marked *.</p> }
+        <div class="modal-actions span-2">
+          <button type="button" class="btn ghost" (click)="editing.set(null)">Cancel</button>
+          <button type="submit" class="btn primary">Save</button>
+        </div>
+      </form>
+    </app-dialog>
+  }
+} @else {
+  <div class="card empty">
+    <h1>No car yet</h1>
+    <a class="btn primary" routerLink="/vehicles" [queryParams]="{ add: 1 }">+ Add vehicle</a>
+  </div>
+}

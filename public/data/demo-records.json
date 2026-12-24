@@ -1,0 +1,388 @@
+{
+  "schemaVersion": 2,
+  "vehicles": [
+    {
+      "id": "passat-b8",
+      "make": "Volkswagen",
+      "model": "Passat B8",
+      "year": 2016,
+      "plate": "Not set",
+      "fuelType": "Diesel",
+      "engine": "1.6 TDI, 88 kW / 120 hp",
+      "engineCode": "DCXA",
+      "currentMileage": 280000,
+      "firstRegistration": "2016-01-01",
+      "purchaseDate": "2020-06-01",
+      "purchaseMileage": 176000,
+      "tankLiters": 66,
+      "notes": "EXAMPLE DATA – the service and fuel history is invented (realistic) around our real mileage: bought 2020 at 176,000 km, 280,000 km now. Not from our real service book or receipts."
+    }
+  ],
+  "maintenance": [
+    {
+      "id": "demo-m1",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2020-06-20",
+      "mileage": 176800,
+      "cost": 4300,
+      "garage": "Local service, Skopje",
+      "description": "Oil 5W-30 (VW 507.00) 4.3 L + oil filter – first service after buying the car"
+    },
+    {
+      "id": "demo-m2",
+      "vehicleId": "passat-b8",
+      "type": "Air Filter",
+      "date": "2020-06-20",
+      "mileage": 176800,
+      "cost": 1100,
+      "garage": "Local service, Skopje",
+      "description": "Done together with the oil service"
+    },
+    {
+      "id": "demo-m3",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2021-05-15",
+      "mileage": 191600,
+      "cost": 4400,
+      "garage": "Local service, Skopje",
+      "description": "Oil 5W-30 (VW 507.00) 4.3 L + oil filter"
+    },
+    {
+      "id": "demo-m4",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2022-04-09",
+      "mileage": 206500,
+      "cost": 4700,
+      "garage": "Local service, Skopje",
+      "description": "Oil 5W-30 (VW 507.00) 4.3 L + oil filter"
+    },
+    {
+      "id": "demo-m5",
+      "vehicleId": "passat-b8",
+      "type": "Timing Belt",
+      "date": "2022-09-10",
+      "mileage": 213400,
+      "cost": 19500,
+      "garage": "Local service, Skopje",
+      "description": "Timing belt kit + water pump (due at 210,000 km)"
+    },
+    {
+      "id": "demo-m6",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2023-03-11",
+      "mileage": 221600,
+      "cost": 5100,
+      "garage": "Local service, Skopje",
+      "description": "Oil 5W-30 (VW 507.00) 4.3 L + oil filter"
+    },
+    {
+      "id": "demo-m7",
+      "vehicleId": "passat-b8",
+      "type": "Brake Pads",
+      "date": "2023-08-19",
+      "mileage": 229250,
+      "cost": 6800,
+      "garage": "Local service, Skopje",
+      "description": "Front pads and discs"
+    },
+    {
+      "id": "demo-m8",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2024-01-27",
+      "mileage": 236900,
+      "cost": 5400,
+      "garage": "Local service, Skopje",
+      "description": "Oil 5W-30 (VW 507.00) 4.3 L + oil filter"
+    },
+    {
+      "id": "demo-m9",
+      "vehicleId": "passat-b8",
+      "type": "Brake Fluid",
+      "date": "2024-10-05",
+      "mileage": 248200,
+      "cost": 1800,
+      "garage": "Local service, Skopje",
+      "description": "DOT 4, full flush"
+    },
+    {
+      "id": "demo-m10",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2024-12-14",
+      "mileage": 251400,
+      "cost": 5600,
+      "garage": "Local service, Skopje",
+      "description": "Oil 5W-30 (VW 507.00) 4.3 L + oil filter"
+    },
+    {
+      "id": "demo-m11",
+      "vehicleId": "passat-b8",
+      "type": "Clutch",
+      "date": "2025-03-15",
+      "mileage": 254900,
+      "cost": 39000,
+      "garage": "Local service, Skopje",
+      "description": "Clutch kit + dual-mass flywheel"
+    },
+    {
+      "id": "demo-m12",
+      "vehicleId": "passat-b8",
+      "type": "Oil Change",
+      "date": "2025-11-22",
+      "mileage": 264600,
+      "cost": 5900,
+      "garage": "Local service, Skopje",
+      "description": "Oil 5W-30 (VW 507.00) 4.3 L + oil filter + cabin filter"
+    },
+    {
+      "id": "demo-m13",
+      "vehicleId": "passat-b8",
+      "type": "Technical Inspection",
+      "date": "2025-12-20",
+      "mileage": 265400,
+      "cost": 1450,
+      "garage": "Local service, Skopje",
+      "description": "Passed"
+    },
+    {
+      "id": "demo-m14",
+      "vehicleId": "passat-b8",
+      "type": "Registration",
+      "date": "2025-12-22",
+      "mileage": 265480,
+      "cost": 3850,
+      "garage": "Local service, Skopje",
+      "description": "Yearly registration and road tax"
+    },
+    {
+      "id": "demo-m15",
+      "vehicleId": "passat-b8",
+      "type": "Insurance",
+      "date": "2025-12-22",
+      "mileage": 265480,
+      "cost": 8950,
+      "garage": "Local service, Skopje",
+      "description": "Mandatory liability insurance (AO), 88 kW"
+    },
+    {
+      "id": "demo-m16",
+      "vehicleId": "passat-b8",
+      "type": "Tyres",
+      "date": "2026-11-08",
+      "mileage": 278750,
+      "cost": 800,
+      "garage": "Local service, Skopje",
+      "description": "Swap to winter tyres"
+    }
+  ],
+  "fuel": [
+    {
+      "id": "demo-f1",
+      "vehicleId": "passat-b8",
+      "date": "2026-06-06",
+      "mileage": 270970,
+      "liters": 47.2,
+      "pricePerLiter": 86.5,
+      "totalCost": 4082.8,
+      "fullTank": true,
+      "station": "Makpetrol, Skopje"
+    },
+    {
+      "id": "demo-f2",
+      "vehicleId": "passat-b8",
+      "date": "2026-06-27",
+      "mileage": 271840,
+      "liters": 50.46,
+      "pricePerLiter": 86,
+      "totalCost": 4339.56,
+      "fullTank": true,
+      "station": "Makpetrol, Gostivar"
+    },
+    {
+      "id": "demo-f3",
+      "vehicleId": "passat-b8",
+      "date": "2026-07-18",
+      "mileage": 272720,
+      "liters": 50.16,
+      "pricePerLiter": 87,
+      "totalCost": 4363.92,
+      "fullTank": true,
+      "station": "Makpetrol, Skopje"
+    },
+    {
+      "id": "demo-f4",
+      "vehicleId": "passat-b8",
+      "date": "2026-08-02",
+      "mileage": 273570,
+      "liters": 47.6,
+      "pricePerLiter": 88,
+      "totalCost": 4188.8,
+      "fullTank": true,
+      "station": "Makpetrol, Tetovo"
+    },
+    {
+      "id": "demo-f5",
+      "vehicleId": "passat-b8",
+      "date": "2026-08-09",
+      "mileage": 274490,
+      "liters": 48.76,
+      "pricePerLiter": 88.5,
+      "totalCost": 4315.26,
+      "fullTank": true,
+      "station": "Makpetrol, Ohrid"
+    },
+    {
+      "id": "demo-f6",
+      "vehicleId": "passat-b8",
+      "date": "2026-08-16",
+      "mileage": 275410,
+      "liters": 49.68,
+      "pricePerLiter": 88.5,
+      "totalCost": 4396.68,
+      "fullTank": true,
+      "station": "Makpetrol, Kičevo"
+    },
+    {
+      "id": "demo-f7",
+      "vehicleId": "passat-b8",
+      "date": "2026-09-05",
+      "mileage": 276110,
+      "liters": 20,
+      "pricePerLiter": 87.5,
+      "totalCost": 1750,
+      "fullTank": false,
+      "station": "Makpetrol, Veles"
+    },
+    {
+      "id": "demo-f8",
+      "vehicleId": "passat-b8",
+      "date": "2026-09-19",
+      "mileage": 276730,
+      "liters": 56.56,
+      "pricePerLiter": 87,
+      "totalCost": 4920.72,
+      "fullTank": true,
+      "station": "Makpetrol, Skopje"
+    },
+    {
+      "id": "demo-f9",
+      "vehicleId": "passat-b8",
+      "date": "2026-10-10",
+      "mileage": 277580,
+      "liters": 50.15,
+      "pricePerLiter": 87,
+      "totalCost": 4363.05,
+      "fullTank": true,
+      "station": "Makpetrol, Gostivar"
+    },
+    {
+      "id": "demo-f10",
+      "vehicleId": "passat-b8",
+      "date": "2026-10-31",
+      "mileage": 278410,
+      "liters": 49.8,
+      "pricePerLiter": 88,
+      "totalCost": 4382.4,
+      "fullTank": true,
+      "station": "Makpetrol, Skopje"
+    },
+    {
+      "id": "demo-f11",
+      "vehicleId": "passat-b8",
+      "date": "2026-11-21",
+      "mileage": 279240,
+      "liters": 50.63,
+      "pricePerLiter": 88.5,
+      "totalCost": 4480.76,
+      "fullTank": true,
+      "station": "Makpetrol, Kumanovo"
+    },
+    {
+      "id": "demo-f12",
+      "vehicleId": "passat-b8",
+      "date": "2026-12-08",
+      "mileage": 279920,
+      "liters": 42.84,
+      "pricePerLiter": 88,
+      "totalCost": 3769.92,
+      "fullTank": true,
+      "station": "Makpetrol, Gostivar"
+    }
+  ],
+  "odometer": [
+    {
+      "id": "odo-2026-12-10",
+      "vehicleId": "passat-b8",
+      "date": "2026-12-10",
+      "mileage": 280000
+    }
+  ],
+  "schedules": [
+    {
+      "id": "sch-oil",
+      "vehicleId": "passat-b8",
+      "serviceType": "Oil Change",
+      "intervalKm": 15000,
+      "intervalMonths": 12,
+      "notes": "Fixed service assumed. If the car is on flexible (LongLife) service, change to 30,000 km / 24 months – check the service book."
+    },
+    {
+      "id": "sch-air",
+      "vehicleId": "passat-b8",
+      "serviceType": "Air Filter",
+      "intervalKm": 90000,
+      "intervalMonths": 72,
+      "notes": "Manufacturer schedule, 1.6 TDI (DCXA/DCZA)."
+    },
+    {
+      "id": "sch-belt",
+      "vehicleId": "passat-b8",
+      "serviceType": "Timing Belt",
+      "intervalKm": 210000,
+      "intervalMonths": null,
+      "notes": "Manufacturer schedule, 1.6 TDI (DCXA/DCZA)."
+    },
+    {
+      "id": "sch-brake-fluid",
+      "vehicleId": "passat-b8",
+      "serviceType": "Brake Fluid",
+      "intervalKm": null,
+      "intervalMonths": 24,
+      "firstIntervalMonths": 36,
+      "notes": "First change after 36 months, then every 24 months."
+    },
+    {
+      "id": "sch-inspection",
+      "vehicleId": "passat-b8",
+      "serviceType": "Technical Inspection",
+      "intervalKm": null,
+      "intervalMonths": 12,
+      "notes": "Yearly, before registration."
+    },
+    {
+      "id": "sch-registration",
+      "vehicleId": "passat-b8",
+      "serviceType": "Registration",
+      "intervalKm": null,
+      "intervalMonths": 12
+    },
+    {
+      "id": "sch-insurance",
+      "vehicleId": "passat-b8",
+      "serviceType": "Insurance",
+      "intervalKm": null,
+      "intervalMonths": 12
+    }
+  ],
+  "settings": {
+    "currency": "MKD",
+    "dueSoonKm": 1000,
+    "dueSoonDays": 30,
+    "fuelPrice": 88
+  }
+}

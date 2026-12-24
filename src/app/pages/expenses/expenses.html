@@ -1,0 +1,63 @@
+<div class="page-header">
+  <div>
+    <h1>Expenses</h1>
+    <p class="muted">Fuel and service costs per month.</p>
+  </div>
+  <label class="inline">Year
+    <select [ngModel]="year()" (ngModelChange)="year.set($event)">
+      @for (y of years(); track y) { <option [value]="y">{{ y }}</option> }
+    </select>
+  </label>
+</div>
+
+<section class="stats" aria-label="Totals">
+  <div class="card stat"><span class="stat-label">Total {{ year() }}</span><strong class="stat-value">{{ totals().total | money: 0 }}</strong></div>
+  <div class="card stat"><span class="stat-label">Fuel</span><strong class="stat-value">{{ totals().fuel | money: 0 }}</strong></div>
+  <div class="card stat"><span class="stat-label">Service</span><strong class="stat-value">{{ totals().maintenance | money: 0 }}</strong></div>
+  <div class="card stat">
+    <span class="stat-label">Cost per km</span>
+    <strong class="stat-value">{{ costPerKm() ? (costPerKm()!.perKm | money: 2) : '—' }}</strong>
+    <span class="muted small">{{ costPerKm() ? (costPerKm()!.km | number) + ' km driven' : 'Needs odometer readings' }}</span>
+  </div>
+</section>
+
+<section class="card" aria-labelledby="ex-chart">
+  <h2 id="ex-chart" class="card-title">By month</h2>
+  <app-bar-chart [bars]="chart()" [height]="260" />
+</section>
+
+<div class="grid-2">
+  <section class="card" aria-labelledby="ex-table">
+    <h2 id="ex-table" class="card-title">Monthly overview</h2>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th scope="col">Month</th><th scope="col" class="num">Fuel</th><th scope="col" class="num">Service</th><th scope="col" class="num">Total</th></tr></thead>
+        <tbody>
+          @for (m of months(); track m.key) {
+            <tr [class.muted]="!m.total">
+              <td>{{ label(m.key) }}</td>
+              <td class="num">{{ m.fuel | money: 0 }}</td>
+              <td class="num">{{ m.maintenance | money: 0 }}</td>
+              <td class="num"><strong>{{ m.total | money: 0 }}</strong></td>
+            </tr>
+          }
+        </tbody>
+        <tfoot>
+          <tr><th scope="row">Total</th><th class="num">{{ totals().fuel | money: 0 }}</th><th class="num">{{ totals().maintenance | money: 0 }}</th><th class="num">{{ totals().total | money: 0 }}</th></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="ex-cat">
+    <h2 id="ex-cat" class="card-title">Where the money goes</h2>
+    @for (c of categories(); track c.name) {
+      <div class="hbar">
+        <div class="hbar-label"><span>{{ c.name }}</span><strong>{{ c.value | money: 0 }}</strong></div>
+        <div class="progress" aria-hidden="true"><div class="bar" [class.fuel]="c.name === 'Fuel'" [style.width.%]="c.pct"></div></div>
+      </div>
+    } @empty {
+      <p class="muted">No costs recorded in {{ year() }}.</p>
+    }
+  </section>
+</div>

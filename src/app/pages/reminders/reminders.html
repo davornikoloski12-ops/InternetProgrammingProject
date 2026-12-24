@@ -1,0 +1,98 @@
+<div class="page-header">
+  <div>
+    <h1>Upcoming services</h1>
+    <p class="muted">
+      Each service is due by km or by time, whichever comes first. Km limits become dates using how much the car is
+      really driven
+      @if (driving()?.kmPerDay; as k) { (now ≈ {{ k | number: '1.0-0' }} km/day). } @else { – add odometer readings to get dates. }
+    </p>
+  </div>
+  <button class="btn primary" (click)="openNew()" [disabled]="!data.vehicles().length">+ Add interval</button>
+</div>
+
+<div class="tabs" role="group" aria-label="Filter by status">
+  @for (t of tabs; track t.key) {
+    <button type="button" class="tab" [class]="'tab-' + t.key" [class.active]="filter() === t.key" [attr.aria-pressed]="filter() === t.key" (click)="filter.set(t.key)">
+      {{ t.label }} <span class="count">{{ counts()[t.key] }}</span>
+    </button>
+  }
+</div>
+
+<div class="reminder-grid">
+  @for (f of list(); track f.schedule.id) {
+    <article class="card reminder-card" [class]="'border-' + f.status">
+      <div class="reminder-card-head">
+        <div>
+          <h2>{{ f.schedule.serviceType }}</h2>
+          <span class="muted small">
+            Every
+            @if (f.schedule.intervalKm) { {{ f.schedule.intervalKm | number }} km }
+            @if (f.schedule.intervalKm && f.schedule.intervalMonths) { or }
+            @if (f.schedule.intervalMonths) { {{ f.schedule.intervalMonths }} months }
+          </span>
+        </div>
+        <span class="status-pill" [class]="f.status">{{ label(f.status) }}</span>
+      </div>
+
+      <p class="reminder-msg" [class]="'text-' + f.status">{{ f.message }}</p>
+      @if (f.kmDueRange && f.status !== 'overdue') {
+        <p class="muted small">Between {{ f.kmDueRange[0] | date: 'd MMM y' }} and {{ f.kmDueRange[1] | date: 'd MMM y' }}, depending on how much you drive.</p>
+      }
+      <div class="progress large" role="progressbar" [attr.aria-valuenow]="f.progress | number: '1.0-0'" aria-valuemin="0" aria-valuemax="100" [attr.aria-label]="'Interval used'">
+        <div [class]="'bar ' + f.status" [style.width.%]="f.progress"></div>
+      </div>
+
+      <dl class="specs">
+        <div><dt>Last done</dt>
+          <dd>
+            @if (f.baseline.fromRecord) { {{ f.baseline.date | date: 'mediumDate' }} · {{ f.baseline.mileage | number }} km }
+            @else if (f.baseline.beforePurchase) { No record – assumed at {{ f.baseline.mileage | number }} km / {{ f.baseline.date | date: 'MMM y' }} (before we bought it) }
+            @else { No record – from new }
+          </dd>
+        </div>
+        @if (f.dueMileage !== null) { <div><dt>Due at</dt><dd>{{ f.dueMileage | number }} km</dd></div> }
+        @if (f.kmDueDate) { <div><dt>Km limit reached</dt><dd>≈ {{ f.kmDueDate | date: 'mediumDate' }}</dd></div> }
+        @if (f.timeDueDate) { <div><dt>Time limit</dt><dd>{{ f.timeDueDate | date: 'mediumDate' }}</dd></div> }
+      </dl>
+      @if (f.schedule.notes) { <p class="muted small">{{ f.schedule.notes }}</p> }
+
+      <div class="card-actions">
+        <button class="btn small primary" (click)="markDone(f)">✔ Log as done</button>
+        <span class="grow"></span>
+        <button class="btn small ghost" (click)="editing.set(copy(f.schedule))">Edit</button>
+        <button class="btn small ghost danger-text" (click)="remove(f)">Delete</button>
+      </div>
+    </article>
+  } @empty {
+    <div class="card empty">
+      @if (data.scopedForecasts().length) { <p>Nothing in this category.</p> }
+      @else {
+        <h2>No service intervals</h2>
+        <p>Add the intervals from the manufacturer's schedule.</p>
+        <button class="btn primary" (click)="openNew()">+ Add interval</button>
+      }
+    </div>
+  }
+</div>
+
+@if (editing(); as s) {
+  <app-dialog [heading]="s.id ? 'Edit interval' : 'New service interval'" (closed)="editing.set(null)">
+    <form #f="ngForm" (ngSubmit)="f.valid && save(s)" class="form-grid" novalidate>
+      <label class="span-2">Service *
+        <input name="type" [(ngModel)]="s.serviceType" list="types" required />
+        <datalist id="types">@for (t of data.serviceTypes(); track t) { <option [value]="t"></option> }</datalist>
+      </label>
+      <label>Every (km)<input type="number" name="km" [(ngModel)]="s.intervalKm" min="0" step="500" /></label>
+      <label>Every (months)<input type="number" name="months" [(ngModel)]="s.intervalMonths" min="0" /></label>
+      <label>First time after (km)<input type="number" name="fkm" [(ngModel)]="s.firstIntervalKm" min="0" step="500" /></label>
+      <label>First time after (months)<input type="number" name="fmonths" [(ngModel)]="s.firstIntervalMonths" min="0" /></label>
+      <label class="span-2">Notes<textarea name="notes" rows="2" [(ngModel)]="s.notes"></textarea></label>
+      <p class="hint span-2">Leave “first time” empty if the first interval is the same as the others. One of km or months is required.</p>
+      @if (f.submitted && f.invalid) { <p class="form-error span-2" role="alert">Please enter the service name.</p> }
+      <div class="modal-actions span-2">
+        <button type="button" class="btn ghost" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </app-dialog>
+}

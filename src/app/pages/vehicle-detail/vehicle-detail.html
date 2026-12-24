@@ -1,0 +1,129 @@
+@if (vehicle(); as v) {
+  <nav class="breadcrumb" aria-label="Breadcrumb"><a routerLink="/vehicles" class="link">Vehicles</a> / {{ v.make }} {{ v.model }}</nav>
+
+  <div class="page-header">
+    <div>
+      <h1>{{ v.make }} {{ v.model }}</h1>
+      <p class="muted">{{ v.year }} · {{ v.engine || v.fuelType }} · <span class="plate">{{ v.plate }}</span></p>
+    </div>
+    <button class="btn" (click)="editing.set(copy(v))">Edit details</button>
+  </div>
+
+  <section class="stats" aria-label="Key figures">
+    <div class="card stat">
+      <span class="stat-label">Odometer</span>
+      <strong class="stat-value">{{ v.currentMileage | number }} <small>km</small></strong>
+      <span class="muted small">First registered {{ v.firstRegistration | date: 'MMM y' }}</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Driving</span>
+      <strong class="stat-value">
+        @if (driving()?.kmPerDay; as k) { {{ k | number: '1.0-0' }} <small>km/day</small> } @else { — }
+      </strong>
+      <span class="muted small">
+        @switch (driving()?.basis) {
+          @case ('recent') { From the last 90 days }
+          @case ('long-term') { Long-term average }
+          @default { Needs two readings ≥ 3 weeks apart }
+        }
+      </span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Real consumption</span>
+      <strong class="stat-value">
+        @if (consumption()?.average; as a) { {{ a | number: '1.2-2' }} <small>L/100km</small> } @else { — }
+      </strong>
+      <span class="muted small">{{ consumption()?.reliableDistance | number }} km measured</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Spent in total</span>
+      <strong class="stat-value">{{ totals().total | money: 0 }}</strong>
+      <span class="muted small">Fuel {{ totals().fuel | money: 0 }} · Service {{ totals().service | money: 0 }}</span>
+    </div>
+  </section>
+
+  <div class="grid-2">
+    <section class="card" aria-labelledby="svc-title">
+      <div class="card-header">
+        <h2 id="svc-title">Next services</h2>
+        <a routerLink="/reminders" class="link small">Edit intervals →</a>
+      </div>
+      <app-forecast-list [forecasts]="forecasts()" />
+    </section>
+
+    <div class="stack">
+      <section class="card" aria-labelledby="odo-title">
+        <h2 id="odo-title">Odometer readings</h2>
+        <p class="muted small">Every fill-up and service is also a reading. Add one now and then so the forecasts follow how the car is really driven.</p>
+        <app-odometer-form [vehicle]="v" />
+        @if (readings().length) {
+          <ul class="plain-list readings">
+            @for (r of readings().slice(0, 6); track r.id) {
+              <li>
+                <span>{{ r.date | date: 'mediumDate' }}</span>
+                <strong>{{ r.mileage | number }} km</strong>
+                <button class="icon-btn danger-text" [attr.aria-label]="'Delete reading from ' + r.date" (click)="removeReading(r.id)">🗑</button>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      @if (anomalies().length) {
+        <section class="card anomaly-card" aria-labelledby="anom-title">
+          <h2 id="anom-title">⚠ Unusual changes</h2>
+          <ul class="plain-list">
+            @for (a of anomalies(); track a.segment.toId + a.metric) {
+              <li><strong>{{ a.segment.toDate | date: 'mediumDate' }}:</strong> {{ a.reason }}</li>
+            }
+          </ul>
+        </section>
+      }
+    </div>
+  </div>
+
+  <section class="card" aria-labelledby="cons-title">
+    <div class="card-header">
+      <h2 id="cons-title">Consumption between full tanks</h2>
+      <a routerLink="/fuel" class="link small">All fill-ups →</a>
+    </div>
+    <app-segments-table [segments]="consumption()?.segments ?? []" />
+  </section>
+
+  <section class="card" aria-labelledby="hist-title">
+    <div class="card-header">
+      <h2 id="hist-title">Service history</h2>
+      <a routerLink="/maintenance" [queryParams]="{ add: 1, vehicle: v.id }" class="link small">+ Add service</a>
+    </div>
+    @if (services().length) {
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th scope="col">Date</th><th scope="col">Service</th><th scope="col" class="num">Odometer</th><th scope="col">Garage</th><th scope="col" class="num">Cost</th></tr></thead>
+          <tbody>
+            @for (m of services(); track m.id) {
+              <tr>
+                <td class="nowrap">{{ m.date | date: 'mediumDate' }}</td>
+                <td><span class="tag maintenance">{{ m.type }}</span></td>
+                <td class="num">{{ m.mileage | number }} km</td>
+                <td>{{ m.garage || '—' }}</td>
+                <td class="num">{{ m.cost | money }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <p class="muted">No services yet – add them from the service book.</p>
+    }
+  </section>
+
+  @if (editing(); as e) {
+    <app-vehicle-form [vehicle]="e" (closed)="editing.set(null)" />
+  }
+} @else {
+  <div class="card empty" role="alert">
+    <h1>Vehicle not found</h1>
+    <p class="muted">There is no vehicle with the id “{{ id() }}”.</p>
+    <a class="btn primary" routerLink="/vehicles">Back to vehicles</a>
+  </div>
+}

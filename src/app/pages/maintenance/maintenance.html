@@ -1,0 +1,97 @@
+<div class="page-header">
+  <div>
+    <h1>Service history</h1>
+    <p class="muted">{{ filtered().length }} record(s) · {{ total() | money }}</p>
+  </div>
+  <button class="btn primary" (click)="openNew()" [disabled]="!data.vehicles().length">+ Add service</button>
+</div>
+
+<section class="card filters" aria-label="Filters">
+  <label class="sr-only" for="m-search">Search</label>
+  <input id="m-search" type="search" placeholder="Search service, garage, notes…" [ngModel]="search()" (ngModelChange)="search.set($event)" />
+  <label class="sr-only" for="m-type">Service type</label>
+  <select id="m-type" [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)">
+    <option value="">All types</option>
+    @for (t of usedTypes(); track t) { <option [value]="t">{{ t }}</option> }
+  </select>
+  <label class="inline">From <input type="date" [ngModel]="from()" (ngModelChange)="from.set($event)" /></label>
+  <label class="inline">To <input type="date" [ngModel]="to()" (ngModelChange)="to.set($event)" /></label>
+  <label class="sr-only" for="m-sort">Sort</label>
+  <select id="m-sort" [ngModel]="sort()" (ngModelChange)="sort.set($event)">
+    <option value="date-desc">Newest first</option>
+    <option value="date-asc">Oldest first</option>
+    <option value="cost-desc">Most expensive</option>
+    <option value="mileage-desc">Highest odometer</option>
+  </select>
+  @if (hasFilters()) { <button class="btn ghost small" (click)="clearFilters()">✕ Clear filters</button> }
+</section>
+
+<section class="card">
+  @if (filtered().length) {
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th scope="col">Date</th><th scope="col">Service</th><th scope="col" class="num">Odometer</th>
+            <th scope="col">Garage</th><th scope="col">Notes</th><th scope="col" class="num">Cost</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (r of filtered(); track r.id) {
+            <tr>
+              <td class="nowrap">{{ r.date | date: 'mediumDate' }}</td>
+              <td><span class="tag maintenance">{{ r.type }}</span></td>
+              <td class="num">{{ r.mileage | number }} km</td>
+              <td>{{ r.garage || '—' }}</td>
+              <td class="muted small">{{ r.description }}</td>
+              <td class="num">{{ r.cost | money }}</td>
+              <td class="row-actions">
+                <button class="icon-btn" [attr.aria-label]="'Edit ' + r.type + ' from ' + r.date" (click)="editing.set(copy(r))">✎</button>
+                <button class="icon-btn danger-text" [attr.aria-label]="'Delete ' + r.type + ' from ' + r.date" (click)="remove(r)">🗑</button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else if (hasFilters()) {
+    <p class="muted center">No records match these filters.</p>
+  } @else {
+    <div class="empty-inline">
+      <p>No services yet. Go through the service book from the start and add each entry – oil changes, filters, brakes, tyres, inspections.</p>
+      <button class="btn primary" (click)="openNew()" [disabled]="!data.vehicles().length">+ Add the first service</button>
+    </div>
+  }
+</section>
+
+@if (editing(); as r) {
+  <app-dialog [heading]="r.id ? 'Edit service' : 'Add service'" (closed)="editing.set(null)">
+    <form #f="ngForm" (ngSubmit)="f.valid && save(r)" class="form-grid" novalidate>
+      @if (data.vehicles().length > 1) {
+        <label class="span-2">Vehicle *
+          <select name="vehicle" [(ngModel)]="r.vehicleId" required>
+            @for (v of data.vehicles(); track v.id) { <option [value]="v.id">{{ v.make }} {{ v.model }}</option> }
+          </select>
+        </label>
+      }
+      <label>Service *
+        <input name="type" [(ngModel)]="r.type" list="service-types" required />
+        <datalist id="service-types">
+          @for (t of data.serviceTypes(); track t) { <option [value]="t"></option> }
+        </datalist>
+      </label>
+      <label>Date *<input type="date" name="date" [(ngModel)]="r.date" required /></label>
+      <label>Odometer (km) *<input type="number" name="mileage" [(ngModel)]="r.mileage" required min="0" /></label>
+      <label>Cost *<input type="number" name="cost" [(ngModel)]="r.cost" required min="0" step="0.01" /></label>
+      <label class="span-2">Garage<input name="garage" [(ngModel)]="r.garage" /></label>
+      <label class="span-2">Notes<textarea name="description" rows="2" [(ngModel)]="r.description"></textarea></label>
+      <p class="hint span-2">Use the same name as the service interval (e.g. “Oil Change”) so the forecast resets from this record.</p>
+      @if (f.submitted && f.invalid) { <p class="form-error span-2" role="alert">Please fill in all fields marked *.</p> }
+      <div class="modal-actions span-2">
+        <button type="button" class="btn ghost" (click)="editing.set(null)">Cancel</button>
+        <button type="submit" class="btn primary">Save</button>
+      </div>
+    </form>
+  </app-dialog>
+}

@@ -1,0 +1,77 @@
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="layout" [class.menu-open]="menuOpen()">
+  <aside class="sidebar" id="sidebar" aria-label="Main menu">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">AC</span>
+      <div>
+        <strong>AutoCare</strong>
+        <small>Our family car</small>
+      </div>
+    </div>
+
+    @if (data.vehicles().length > 1) {
+      <label class="vehicle-switch">
+        <span>Active vehicle</span>
+        <select [ngModel]="data.selectedVehicleId()" (ngModelChange)="data.selectedVehicleId.set($event)">
+          <option value="all">All vehicles</option>
+          @for (v of data.vehicles(); track v.id) {
+            <option [value]="v.id">{{ v.make }} {{ v.model }}</option>
+          }
+        </select>
+      </label>
+    }
+
+    <nav>
+      @for (item of nav; track item.path) {
+        <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <span class="nav-icon" aria-hidden="true">{{ item.icon }}</span>
+          {{ item.label }}
+          @if (item.path === '/reminders' && data.alertCount()) {
+            <span class="badge danger" [attr.aria-label]="data.alertCount() + ' need attention'">{{ data.alertCount() }}</span>
+          }
+        </a>
+      }
+    </nav>
+  </aside>
+
+  <div class="backdrop" (click)="menuOpen.set(false)"></div>
+
+  <div class="main">
+    <header class="topbar">
+      <button class="hamburger" type="button" aria-controls="sidebar" [attr.aria-expanded]="menuOpen()"
+              aria-label="Menu" (click)="menuOpen.set(!menuOpen())">☰</button>
+      <strong>AutoCare</strong>
+      @if (data.alertCount()) {
+        <a routerLink="/reminders" class="badge danger">{{ data.alertCount() }} need attention</a>
+      }
+    </header>
+
+    <main class="content" id="main" tabindex="-1">
+      @if (!data.storageAvailable()) {
+        <div class="alert warn" role="alert">
+          Your browser is blocking local storage (private mode?). Changes will be lost when you close the page –
+          use <a routerLink="/settings">Export</a> to keep a copy.
+        </div>
+      }
+
+      @if (data.loading()) {
+        <div class="loader" role="status"><div class="spinner" aria-hidden="true"></div>Loading the car data…</div>
+      } @else if (data.loadError(); as err) {
+        <div class="card empty" role="alert">
+          <h1>Something went wrong</h1>
+          <p>{{ err }}</p>
+          <button class="btn primary" (click)="data.load()">Try again</button>
+        </div>
+      } @else {
+        <router-outlet />
+      }
+    </main>
+  </div>
+</div>
+
+<div class="toast-region" aria-live="polite" aria-atomic="true">
+  @if (notify.message(); as m) {
+    <div class="toast" [class.error]="m.kind === 'error'">{{ m.text }}</div>
+  }
+</div>

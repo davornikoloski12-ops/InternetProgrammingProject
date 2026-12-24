@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 2,
+  "vehicles": [
+    {
+      "id": "passat-b8",
+      "make": "Volkswagen",
+      "model": "Passat B8",
+      "year": 2016,
+      "plate": "Not set",
+      "fuelType": "Diesel",
+      "engine": "1.6 TDI, 88 kW / 120 hp",
+      "engineCode": "DCXA",
+      "currentMileage": 280000,
+      "firstRegistration": "2016-01-01",
+      "purchaseDate": "2020-06-01",
+      "purchaseMileage": 176000,
+      "tankLiters": 66,
+      "notes": "Family car, bought used in 2020 at 176,000 km; 280,000 km on 2026-12-10. TODO: the exact purchase month (June 2020 assumed), the real first-registration date, plate and engine code (DCXA/DCZA)."
+    }
+  ],
+  "maintenance": [],
+  "fuel": [],
+  "odometer": [
+    { "id": "odo-2026-12-10", "vehicleId": "passat-b8", "date": "2026-12-10", "mileage": 280000 }
+  ],
+  "schedules": [
+    {
+      "id": "sch-oil",
+      "vehicleId": "passat-b8",
+      "serviceType": "Oil Change",
+      "intervalKm": 15000,
+      "intervalMonths": 12,
+      "notes": "Fixed service assumed. If the car is on flexible (LongLife) service, change to 30,000 km / 24 months – check the service book."
+    },
+    {
+      "id": "sch-air",
+      "vehicleId": "passat-b8",
+      "serviceType": "Air Filter",
+      "intervalKm": 90000,
+      "intervalMonths": 72,
+      "notes": "Manufacturer schedule, 1.6 TDI (DCXA/DCZA)."
+    },
+    {
+      "id": "sch-belt",
+      "vehicleId": "passat-b8",
+      "serviceType": "Timing Belt",
+      "intervalKm": 210000,
+      "intervalMonths": null,
+      "notes": "Manufacturer schedule, 1.6 TDI (DCXA/DCZA)."
+    },
+    {
+      "id": "sch-brake-fluid",
+      "vehicleId": "passat-b8",
+      "serviceType": "Brake Fluid",
+      "intervalKm": null,
+      "intervalMonths": 24,
+      "firstIntervalMonths": 36,
+      "notes": "First change after 36 months, then every 24 months."
+    },
+    {
+      "id": "sch-inspection",
+      "vehicleId": "passat-b8",
+      "serviceType": "Technical Inspection",
+      "intervalKm": null,
+      "intervalMonths": 12,
+      "notes": "Yearly, before registration."
+    },
+    {
+      "id": "sch-registration",
+      "vehicleId": "passat-b8",
+      "serviceType": "Registration",
+      "intervalKm": null,
+      "intervalMonths": 12
+    },
+    {
+      "id": "sch-insurance",
+      "vehicleId": "passat-b8",
+      "serviceType": "Insurance",
+      "intervalKm": null,
+      "intervalMonths": 12
+    }
+  ],
+  "settings": {
+    "currency": "MKD",
+    "dueSoonKm": 1000,
+    "dueSoonDays": 30,
+    "fuelPrice": 88
+  }
+}
