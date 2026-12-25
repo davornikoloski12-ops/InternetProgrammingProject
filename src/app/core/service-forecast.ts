@@ -1,5 +1,6 @@
 import { addDays, addMonths, daysBetween } from './date-utils';
 import { MaintenanceRecord, ServiceSchedule, Vehicle } from './models';
+import { findOdometerTypos } from './odometer';
 
 /**
  * ALGORITHM B – predicting the next service date.
@@ -40,14 +41,13 @@ const DRIVING_DEFAULTS: DrivingOptions = { windowDays: 90, minSpanDays: 21 };
 
 export function estimateDriving(readings: Reading[], today: string, options: Partial<DrivingOptions> = {}): DrivingEstimate {
   const opt = { ...DRIVING_DEFAULTS, ...options };
-  // Clean: only readings up to today, sorted, and drop readings that go backwards (typos).
+  // Clean: only readings up to today, sorted, and drop odometer typos.
   const sorted = readings
     .filter((r) => r.date <= today && r.mileage >= 0)
     .sort((a, b) => a.date.localeCompare(b.date) || a.mileage - b.mileage);
-  const clean: Reading[] = [];
-  for (const r of sorted) {
-    if (!clean.length || r.mileage >= clean[clean.length - 1].mileage) clean.push(r);
-  }
+  // Drop odometer typos: keep the longest chain of readings that only goes up.
+  const typos = findOdometerTypos(sorted.map((r) => r.mileage));
+  const clean = sorted.filter((_, i) => !typos.has(i));
 
   const none: DrivingEstimate = {
     kmPerDay: null, recentKmPerDay: null, longTermKmPerDay: null, basis: 'none',

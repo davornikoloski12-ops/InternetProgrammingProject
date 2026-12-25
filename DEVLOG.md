@@ -78,8 +78,24 @@ The app now puts the next oil change at 316,964 km, around 20 Aug 2027. The othe
 
 I  put the records into the JSON file, ran the validator and tests, and updated the README and also i putted the link notify.
 
-## Still to do
- Exact purchase date, first registration, plate and engine code (Vehicles → Edit)
+## fixing the problem ##
 
- Find out if and when the timing belt was changed
+1. Fixing the odometer bug
 
+2. 
+- one km reading typed too high (1,008,000 instead of 100,800)
+- the old code compared each reading with the highest one so far
+- result: all the CORRECT fill-ups after it were marked as wrong, the wrong one wasn't
+- the km-per-day forecast also broke
+
+3. 
+- I added a new function called `findOdometerTypos` in `odometer.ts`.
+- It checks the mileage records and keeps the readings that make sense in increasing order. If a reading looks wrong, it treats it as a possible mistake.
+- I used it in two places: fuel consumption (A) and the driving estimate for service dates (B).
+
+4. 
+- First, I ran the test before fixing the problem and 1 test failed because it marked two correct readings as mistakes.
+- After I fixed it, I ran the tests again and all 42 passed.
+
+5. 
+Claude helped me mainly with the odometer issue. It explained the idea behind keeping the longest sequence of mileage readings that always increases and helped with the code for `odometer.ts` and its tests. It also gave me some suggestions for fixing the problem. I made the changes in the project, fixed a few small mistakes, and ran the tests to check if everything worked. At first, 1 test failed, but after the fixes, all 42 tests passed.

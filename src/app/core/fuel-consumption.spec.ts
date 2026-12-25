@@ -88,4 +88,16 @@ describe('analyzeConsumption (algorithm A)', () => {
     expect(r.segments).toEqual([]);
     expect(r.average).toBeNull();
   });
+  it('marks only a reading typed too high, not the correct ones after it', () => {
+    const typo = fill('2026-01-10', 1008000, 40); // should have been 100,800
+    const r = analyzeConsumption([
+      fill('2026-01-01', 100000, 40),
+      typo,
+      fill('2026-01-20', 101600, 40),
+      fill('2026-02-01', 102400, 40),
+    ]);
+    const flagged = r.issues.filter((i) => i.code === 'odometer-backwards').map((i) => i.recordId);
+    expect(flagged).toEqual([typo.id]); // only the typo is marked
+    expect(r.segments.length).toBe(2);  // the correct fill-ups still form 2 segments
+  });
 });

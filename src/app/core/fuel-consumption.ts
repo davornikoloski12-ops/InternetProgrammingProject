@@ -1,4 +1,5 @@
 import { FuelRecord } from './models';
+import { findOdometerTypos } from './odometer';
 
 /**
  * ALGORITHM A – fuel consumption from a messy, real fill-up log.
@@ -85,16 +86,16 @@ export function analyzeConsumption(
     unique.push(r);
   }
 
-  // 2. Odometer must never go down when going forward in time.
+    // 2. Odometer must never go down when going forward in time.
+  //    Keep the longest chain of readings that only goes up; only the readings outside it are typos.
   const backwards = new Set<string>();
-  let maxSoFar = -Infinity;
-  for (const r of unique) {
-    if (r.mileage < maxSoFar) {
-      backwards.add(r.id);
-      issues.push({ recordId: r.id, code: 'odometer-backwards', message: `Odometer ${r.mileage} km is lower than an earlier reading (${maxSoFar} km) – probably a typo.` });
-    }
-    maxSoFar = Math.max(maxSoFar, r.mileage);
+  const typos = findOdometerTypos(unique.map((r) => r.mileage));
+  for (const i of typos) {
+    const r = unique[i];
+    backwards.add(r.id);
+    issues.push({ recordId: r.id, code: 'odometer-backwards', message: `Odometer ${r.mileage} km doesn't fit the other readings in date order – probably a typo.` });
   }
+  
 
   // 3. A single fill-up cannot be larger than the tank.
   const overCapacity = new Set<string>();

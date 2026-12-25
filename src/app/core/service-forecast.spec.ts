@@ -139,3 +139,17 @@ describe('forecastService (algorithm B, part 2)', () => {
     expect(f.kmDueRange![0] < f.kmDueRange![1]).toBeTrue();
   });
 });
+
+describe('estimateDriving with a reading typed too high', () => {
+  it('ignores only the typo and keeps the correct readings', () => {
+    const d = estimateDriving(
+      [
+        { date: '2026-01-01', mileage: 100000 },
+        { date: '2026-01-10', mileage: 1008000 }, // typo, should be 100,450
+        { date: '2026-04-01', mileage: 104500 },
+      ],
+      '2026-04-01',
+    );
+    expect(d.kmPerDay).toBe(50); // 4,500 km in 90 days
+  });
+});
