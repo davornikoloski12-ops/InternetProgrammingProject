@@ -1,105 +1,189 @@
-# AutoCare – maintenance and costs of our family's Passat
+# AutoCare – Car Maintenance and Expense Tracker
 
-AutoCare is an Angular app for one real car: our **Volkswagen Passat B8 (2016), 1.6 TDI, 88 kW / 120 hp**. It is built around the car's real service book, fuel receipts and the manufacturer's service schedule. It answers four questions:
+AutoCare is an Angular application I developed for tracking the maintenance, fuel consumption and expenses of our family car. The main vehicle used in the project is a **Volkswagen Passat B8 (2016), 1.6 TDI, 88 kW / 120 HP, manual transmission**.
 
-- What is our **real** fuel consumption, and which numbers can we trust?
-- **When**, as an actual date, is the next service due?
-- Has something changed, such as consumption or cost per km rising suddenly, and **why**?
-- What does the car cost us per month and per km?
+I chose this car because I wanted to build something based on a vehicle I actually know. The application uses its available mileage and maintenance information, while also allowing new fuel and service records to be added over time.
 
-## Running it
+The main things I wanted the application to do were:
+
+- Calculate fuel consumption using mileage and fuel records.
+- Show when the next maintenance should be done.
+- Warn about unusual changes in fuel consumption or expenses.
+- Keep track of how much the car costs per month and per kilometre.
+
+## Running the application
+
+To start the project locally, use these commands:
 
 ```bash
 npm install
-npm start          # http://localhost:4200
-npm test           # unit tests (Chrome)
-npm run test:ci    # unit tests, headless, single run
-npm run build      # production build → dist/autocare/browser
+npm start
 ```
 
-Requires Node.js 20.19+ or 22+.
+The application will be available at `http://localhost:4200`.
 
-## The hard part: three algorithms
+Other useful commands:
 
-All three are plain TypeScript functions in `src/app/core/`. They don't depend on Angular and each has its own `.spec.ts` unit tests.
+```bash
+npm test           # Run unit tests in Chrome
+npm run test:ci    # Run tests once without opening the browser
+npm run build      # Create the production build
+```
 
-### A. Fuel consumption from a messy log (`fuel-consumption.ts`)
+The project requires Node.js 20.19+ or 22+.
 
-Consumption can only be measured **between two full tanks**. Partial fills are added to the next full tank. Every segment is checked and marked *reliable* or *not reliable*, with the reason:
+## Main calculations
 
-| Check | What it catches |
+One of the main parts of AutoCare is the calculations behind the fuel and maintenance records. I kept these functions in separate TypeScript files inside `src/app/core/`. This makes them easier to test and update without depending directly on Angular.
+
+### A. Fuel consumption – `fuel-consumption.ts`
+
+The application calculates fuel consumption by comparing two full fuel tanks. If the driver makes a partial fill-up, those litres are included in the next calculation.
+
+I also added checks because fuel records are not always entered perfectly. For example:
+
+- Duplicate receipts are ignored.
+- An odometer reading lower than an earlier one is treated as an error.
+- A fill-up larger than the tank capacity (66 L) is rejected.
+- Partial fill-ups without a starting full tank are not used.
+- Very long distances between fill-ups are checked for possible missing records.
+- Consumption outside the 3–12 L/100 km range is marked for review.
+
+The application separates reliable and unreliable results. Only reliable segments are used for the average, and the user can see why a particular record was excluded.
+
+### B. Service forecast – `service-forecast.ts`
+
+This part estimates when the next maintenance will be needed.
+
+It uses the vehicle's mileage readings from fuel records, maintenance records and manually entered readings. The recent driving average is calculated using the last 90 days. If there isn't enough information, the application uses the longer-term average.
+
+For each service, the application checks the mileage interval and the time interval. Whichever comes first determines the next due date.
+
+Because our Passat was bought second-hand, I also had to account for its mileage before we owned it. The car was purchased in 2020 at 182,395 km. For services without an available history, the application uses the purchase mileage as a starting reference and estimates previous scheduled maintenance where appropriate.
+
+For example, the oil service uses a 15,000 km interval in the fixed-service configuration. The timing belt has a separate 210,000 km reference interval, so its status needs to be checked against the actual replacement history.
+
+The application also converts the remaining mileage into an estimated calendar date using the average distance driven per day.
+
+### C. Anomaly detection – `anomalies.ts`
+
+I added this feature to help identify changes that might otherwise go unnoticed.
+
+It compares recent reliable fuel records with earlier ones. It uses the median and MAD (median absolute deviation) to calculate a normal range.
+
+When consumption or fuel costs increase noticeably, the application can show a warning. It also tries to distinguish between increased fuel consumption and a higher fuel price.
+
+This is useful because a more expensive fill-up does not always mean that the car is using more fuel.
+
+## Import and data validation
+
+The import function is handled by `validate-backup.ts`.
+
+Before an imported file is saved, the application checks its structure and contents. It verifies the schema version, required fields, data types, dates, numbers, unique IDs and vehicle references.
+
+It also checks that mileage readings do not go backwards.
+
+If the file contains errors, the application displays them so the user can correct the information. It does not import an invalid file partially.
+
+## How the application stores data
+
+I used Angular signals through `DataService` to manage the application data.
+
+The main data includes:
+
+- Vehicles
+- Fuel records
+- Maintenance records
+- Odometer readings
+- Service schedules
+- Settings
+
+The application uses `computed()` to update the calculations when the information changes. An `effect()` is used to save the data in Local Storage.
+
+There is no separate backend or database. The information stays in the browser, and the user can use the backup section to export or import it as a JSON file.
+
+## Vehicle data
+
+The main vehicle in the application is our family Passat.
+
+**Vehicle details:**
+- Model: Volkswagen Passat B8
+- Year: 2016
+- Engine: 1.6 TDI
+- Power: 88 kW / 120 HP
+- Transmission: Manual
+- Purchase year: 2020
+- Mileage at purchase: 182,395 km
+- Mileage on 25 December 2026: 302,628 km
+
+The file `public/data/real-records.json` contains the vehicle information and the maintenance schedule used by the application.
+
+The service intervals are based on the available manufacturer's maintenance information for the 1.6 TDI engine. They include:
+
+- Oil and oil filter changes.
+- Timing belt replacement.
+- Air filter replacement.
+- Brake fluid replacement.
+- Regular inspection, registration and insurance.
+
+I entered eight oil service records covering April 2021 to December 2026. Since I don't have all the original invoices, their costs are estimates. They range from 3,800 to 5,200 MKD, including oil, filter and labour.
+
+The mileage and current odometer reading are based on the information available about our car. Other service details, especially the timing belt history, still need confirmation.
+
+### Example data
+
+The project also contains `public/data/demo-records.json`.
+
+This file is only for demonstration and testing. It contains example fuel and service records so the user can see how the calculations work without having to enter everything manually.
+
+The example history is based on an earlier mileage estimate, so it should not be confused with the current Passat records.
+
+It can be loaded from **Settings & Backup → Load example data**. The original dataset can be restored using **Reset to the original dataset**.
+
+New fuel and maintenance records can also be entered directly through the application.
+
+## Main application requirements
+
+The following features were included during development:
+
+| Requirement | Implementation |
 |---|---|
-| Same date, odometer and litres twice | a receipt typed in twice → ignored |
-| Odometer lower than an earlier one | a typo → that record is skipped and the chain continues |
-| Litres more than the tank (66 L) | a wrong receipt |
-| Partial fill before the first full tank | no starting point → ignored |
-| Distance longer than the fuel could cover | a **forgotten fill-up** |
-| Result outside 3–12 L/100km | a missing fill-up, or a tank that wasn't really full |
+| Route with parameter | `/vehicles/:id` with a vehicle not-found page |
+| Loading state | Spinner while data is loading |
+| Error state | Error message with a Try Again option |
+| Empty state | Messages and actions when there are no records |
+| Local Storage | Saves application data in the browser |
+| Import and export | JSON backup with validation |
+| Responsive design | Sidebar changes to a menu on smaller screens |
+| Accessibility | Skip link, labels, visible focus and keyboard support |
+| Dialogs | Focus trap, Escape key and focus return |
+| Notifications | Status messages using `aria-live` |
+| Tests | Unit tests in `src/app/core` |
+| Hosting | Netlify configuration with SPA redirect |
 
-The average uses **only reliable segments**, weighted by distance. The app shows unreliable segments in yellow with the reason.
+I checked the layout at 390 px and 1360 px to see how it behaves on smaller and larger screens.
 
-### B. Predicting the next service date (`service-forecast.ts`)
+## Testing
 
-1. `estimateDriving` works out **km per day** from every dated odometer reading: fill-ups, services and manual readings. It uses the last 90 days, and falls back to the long-term average if there is too little recent data. It also estimates today's odometer reading.
-2. `forecastService` takes each service interval (km, months, or both):
-   - The countdown starts from the last record of that service. If there is no record, it starts from the new car, using the *first interval* where one exists (brake fluid: first after 36 months, then every 24).
-   - Our car was **bought used** (2020, at 182,395 km). With no record, a service is assumed done on schedule by the previous owner up to the purchase, and counted from there. Km and time are placed separately: oil every 15,000 km → last before purchase at 180,000 → due at 195,000. The timing belt (210,000 km) fell due *after* the purchase, so it stays due at 210,000.
-   - The km limit becomes a date: today + remaining km ÷ km per day.
-   - The earlier of the km date and the time date wins, and the app shows which one it was.
-   - When recent and long-term driving differ, it shows a range ("between 29 Jan and 10 Feb").
+I used unit tests to check the main calculations and the import validation.
 
-### C. Spotting unusual changes (`anomalies.ts`)
+To run the tests:
 
-Each reliable segment is compared with the segments before it. "Normal" is the **median ± a robust spread** (MAD). A segment is flagged when it is at least 15% above normal **and** outside that spread. The reason separates the two causes: *consumption went up*, or *consumption is normal but the fuel price went up*.
+```bash
+npm run test:ci
+```
 
-### Import validation (`validate-backup.ts`)
+At the latest test run, all **40 tests passed**.
 
-The import is all-or-nothing. It checks the schema version, required fields and their types, ISO dates, numbers ≥ 0, unique ids, that every record points to an existing vehicle, and that odometers never go backwards. If anything is wrong, every error is listed and nothing is imported.
+I also tested the application in the browser and went through the main pages, forms and settings. During this process, I found and corrected several problems with the fuel calculation, dashboard button visibility, empty chart and service forecast.
 
-## State management
+The test examples in `test-fixtures.ts` are manually prepared data used to check different situations. They are not actual fuel receipts.
 
-`DataService` holds everything in **Angular signals**:
-- Writable signals hold the data: `vehicles`, `fuel`, `maintenance`, `odometer`, `schedules` and `settings`.
-- `computed()` signals run algorithms A, B and C, so the results update automatically when the data changes.
-- One `effect()` saves to Local Storage.
+## AI tools used
 
-Components only read signals and call service methods.
+I used Claude (Anthropic) and a few other AI tools during development. They helped with some coding tasks, debugging, checking calculations and improving the documentation.
 
-## Data
+I reviewed the suggestions and tested the changes before using them in the project. The vehicle information, project idea and decisions about the features are based on my own work and the information available to me.
 
-- `public/data/real-records.json` contains the Passat and the manufacturer's service intervals for the 1.6 TDI (DCXA/DCZA):
-  - timing belt every 210,000 km
-  - air filter every 90,000 km or 72 months
-  - brake fluid first at 36 months, then every 24
-  - an oil service, plus yearly inspection, registration and insurance
+More details about the development process and AI assistance are included in `DEVLOG.md`.
 
-  It also holds the purchase (2020, 182,395 km), the current odometer (302,628 km on 2026-12-25) and the oil change history: 8 oil and oil-filter changes from April 2021 to December 2026, with date and km. There are no receipts for their costs, so each has an **estimated** cost (3,800–5,200 MKD, the typical price of oil, filter and labour that year), and the record says so.
-
-  Source for the manufacturer's intervals: [Haynes maintenance plan for the Passat Mk8 1.6 TDI](https://uk.haynes.com/de/pages/maintenance-plans-car-volkswagen-passat-mk8-2015-2025).
-- **The fuel and service records are entered from the real receipts and service book**, through the app or into the JSON file. No records are invented.
-- `public/data/demo-records.json` is **example data, not real**: an invented but internally consistent service and fuel history (16 services since 2020, 12 fill-ups from June to December 2026), built around our earlier mileage estimate (176,000 km in 2020, 280,000 km in December 2026) for demonstrating the calculations. Load it with **Settings & backup → Load example data**, and go back with **Reset to the original dataset**.
-- There is no backend. Data lives in Local Storage, and **Settings & backup** exports or imports everything as one JSON file.
-
-## Required elements
-
-| Requirement | Where |
-|---|---|
-| Route with a parameter | `/vehicles/:id` (`pages/vehicle-detail`), with a "not found" state |
-| Loading / empty / error states | Spinner on start. Error with **Try again** if the data can't load. A warning if Local Storage is blocked. Empty states with an action on every list. The import error list. |
-| Responsive | Sidebar → menu on phones, tables scroll sideways. Checked at 390 px and 1360 px. |
-| Accessibility | Skip link, `aria-current` in the menu, labels on every input. Dialogs with focus trap, Esc and focus return. Status shown in text as well as colour. `aria-live` toasts. Visible focus ring. |
-| Tests | `*.spec.ts` in `src/app/core` |
-| Hosting | Netlify (`netlify.toml` + SPA redirect) |
-
-I built AutoCare with help from AI tools.
-
-- **Claude (Anthropic)** helped me design and write the app:
-  - the Angular pages
-  - the three algorithms and their unit tests
-  - the import validation
-  - looking up the service intervals and the current diesel price
-  - the example data
-  - this documentation
-- I also used **some other AI tools** for smaller help while building the app.
-
-The car, its real mileage and the decisions about what the app should do are mine. I checked and tested what the AI tools produced before keeping it. Every session, with the AI help used, is listed in `DEVLOG.md`.
