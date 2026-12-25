@@ -99,3 +99,6 @@ I  put the records into the JSON file, ran the validator and tests, and updated 
 
 5. 
 Claude helped me mainly with the odometer issue. It explained the idea behind keeping the longest sequence of mileage readings that always increases and helped with the code for `odometer.ts` and its tests. It also gave me some suggestions for fixing the problem. I made the changes in the project, fixed a few small mistakes, and ran the tests to check if everything worked. At first, 1 test failed, but after the fixes, all 42 tests passed.
+
+## 2026-12-25 – Live link in the README
+- i added the link  because anyone who opens the repo can try the app right away, without installing it. it connects the code on GitHub with the live app on neetlify.
