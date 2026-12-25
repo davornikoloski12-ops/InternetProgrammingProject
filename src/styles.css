@@ -426,3 +426,7 @@ label.inline { display: inline-flex; align-items: center; gap: 0.45rem; font-siz
 .chart { padding-left: 76px; }
 .chart-grid { left: 76px; }
 @media (max-width: 560px) { .chart { padding-left: 70px; } .chart-grid { left: 70px; } .chart-tick span { font-size: 0.66rem; } }
+
+/* Banner: a newer project data file is available */
+.alert.info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+.data-update { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }

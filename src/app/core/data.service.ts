@@ -3,6 +3,7 @@ import { computed, effect, inject, Injectable, signal } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
 import { detectAnomalies, Anomaly } from './anomalies';
 import { monthKey, newId, todayIso } from './date-utils';
+import { DatasetMeta, decideDataset, hashText, parseMeta } from './dataset-sync';
 import { analyzeConsumption, ConsumptionResult } from './fuel-consumption';
 import {
   AppData,
@@ -19,6 +20,7 @@ import { DrivingEstimate, estimateDriving, forecastService, Reading, ServiceFore
 
 const STORAGE_KEY = 'autocare-data-v2';
 const SELECTED_KEY = 'autocare-selected-vehicle';
+const META_KEY = 'autocare-dataset-meta';
 const DATA_URL = 'data/real-records.json';
 
 // fuelPrice: Eurodiesel BS maximum retail price set by RKE from 2026-12-08 (88.00 MKD/L); Makpetrol sells at this price.
@@ -44,6 +46,8 @@ export class DataService {
   private http = inject(HttpClient);
 
   readonly loading = signal(true);
+  /** A newer project data file that wasn't loaded because the user changed their data (shows a banner). */
+  readonly pendingDataset = signal<string | null>(null);
   readonly loadError = signal<string | null>(null);
   readonly storageAvailable = signal(storageWorks());
 
@@ -128,9 +132,11 @@ export class DataService {
   });
 
   private ready = false;
+  /** Resolves when the first load has finished (used by the tests). */
+  readonly loaded: Promise<void>;
 
   constructor() {
-    this.load();
+    this.loaded = this.load();
     effect(() => {
       const json = JSON.stringify(this.snapshot());
       if (this.ready) writeStorage(STORAGE_KEY, json);
@@ -144,12 +150,23 @@ export class DataService {
   async load() {
     this.loading.set(true);
     this.loadError.set(null);
+    this.pendingDataset.set(null);
     try {
       const saved = readStorage(STORAGE_KEY);
-      if (saved) {
-        this.apply(JSON.parse(saved) as AppData);
+      // Always look at the project file, so a newer version of it is noticed (see dataset-sync.ts).
+      let datasetText: string | null = null;
+      try {
+        datasetText = await firstValueFrom(this.http.get(DATA_URL, { responseType: 'text' }));
+      } catch (e) {
+        if (!saved) throw e; // offline and nothing saved: nothing to show
+      }
+
+      const decision = datasetText === null ? 'use-saved' : decideDataset(saved, parseMeta(readStorage(META_KEY)), datasetText);
+      if (decision === 'use-dataset') {
+        this.useDataset(datasetText!);
       } else {
-        this.apply(await firstValueFrom(this.http.get<AppData>(DATA_URL)));
+        this.apply(JSON.parse(saved!) as AppData);
+        if (decision === 'ask') this.pendingDataset.set(datasetText);
       }
       this.ready = true;
     } catch (e) {
@@ -159,6 +176,33 @@ export class DataService {
       this.loading.set(false);
     }
   }
+
+  /** Loads the project data file and remembers its fingerprints. */
+  private useDataset(datasetText: string) {
+    this.apply(JSON.parse(datasetText) as AppData);
+    const saved = JSON.stringify(this.snapshot());
+    writeStorage(STORAGE_KEY, saved);
+    const meta: DatasetMeta = { datasetHash: hashText(datasetText), pristineHash: hashText(saved) };
+    writeStorage(META_KEY, JSON.stringify(meta));
+  }
+
+  /** Banner: replace my data with the newer project file. */
+  acceptNewDataset() {
+    const text = this.pendingDataset();
+    if (!text) return;
+    this.useDataset(text);
+    this.pendingDataset.set(null);
+  }
+
+  /** Banner: keep my data, and don't ask again for this version of the file. */
+  keepSavedData() {
+    const text = this.pendingDataset();
+    if (!text) return;
+    const old = parseMeta(readStorage(META_KEY));
+    writeStorage(META_KEY, JSON.stringify({ datasetHash: hashText(text), pristineHash: old?.pristineHash ?? '' }));
+    this.pendingDataset.set(null);
+  }
+
 
   async resetToDataset() {
     this.ready = false;

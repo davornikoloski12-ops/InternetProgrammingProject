@@ -64,6 +64,15 @@
           <button class="btn primary" (click)="data.load()">Try again</button>
         </div>
       } @else {
+        @if (data.pendingDataset()) {
+          <div class="alert info data-update" role="status">
+            <span>New car data is available in the project. Load it? This replaces the changes you made in this browser.</span>
+            <span class="actions">
+              <button class="btn small primary" (click)="data.acceptNewDataset()">Load new data</button>
+              <button class="btn small ghost" (click)="data.keepSavedData()">Keep my data</button>
+            </span>
+          </div>
+        }
         <router-outlet />
       }
     </main>

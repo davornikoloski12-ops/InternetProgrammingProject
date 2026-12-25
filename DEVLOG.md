@@ -102,3 +102,20 @@ Claude helped me mainly with the odometer issue. It explained the idea behind ke
 
 ## 2026-12-25 – Live link in the README
 - i added the link  because anyone who opens the repo can try the app right away, without installing it. it connects the code on GitHub with the live app on neetlify.
+
+## 2026--12-25 - Fixing KM on the live site ##
+
+## what and whu:
+- On the live site I saw 280,000 km instead of 302,628 km.
+The app used the old copy of the data saved in the browser and never checked the newer real-records.json.
+
+## how ## 
+- The app now remembers two fingerprints (hashes): which version of the data file the saved copy came from, and what the copy looked like before the user changed anything.
+
+## tests ##
+- 7 tests for the decision (dataset-sync.spec.ts)
+7 tests for DataService (data.service.spec.ts), which had no tests before
+56 tests in total, all of them passed 
+
+## ai help ##
+- i found the code that was on the site, after that i asked ai tool just to make sure that i was right after that i write the code and test it and commited at the end.
